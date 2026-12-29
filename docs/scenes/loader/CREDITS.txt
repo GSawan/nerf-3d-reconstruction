@@ -1,0 +1,1 @@
+NeRF Synthetic data, Mildenhall et al. (ECCV 2020). Scene lego. Reconstructed in Neo3D. https://www.matthewtancik.com/nerf

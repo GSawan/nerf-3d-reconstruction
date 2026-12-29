@@ -1,0 +1,22 @@
+{
+  "buddha": {
+    "bytes": 2389024,
+    "splats": 74657,
+    "sha256": "e3be67db237233b6b7e32bc06440cdffd7fe634c70bbd3c4d7afce299244043d"
+  },
+  "chair": {
+    "bytes": 1088800,
+    "splats": 34025,
+    "sha256": "e10011a7208156476f937dfaa87e8746882e5b713526587228b5b0b60a9a6e5f"
+  },
+  "loader": {
+    "bytes": 1577568,
+    "splats": 49299,
+    "sha256": "411e6d0503f09fbde53d064bfa6b4b4dbfb9ae26ee3c2dd0fefcd25b979efe07"
+  },
+  "microphone": {
+    "bytes": 757792,
+    "splats": 23681,
+    "sha256": "7774a6de87596ad980ceb8c73502d16862f245723b6e2ab7898d13586a989518"
+  }
+}

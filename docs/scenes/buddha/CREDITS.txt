@@ -1,0 +1,1 @@
+Buddha Dataset (2017), Simone Gasparini, Fabien Castan and Yann Lanthony. https://doi.org/10.5281/zenodo.1203283 | CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ | Reconstructed and isolated in Neo3D.

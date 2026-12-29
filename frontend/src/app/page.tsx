@@ -1,97 +1,65 @@
-'use client';
-import { useEffect, useState } from 'react';
+import Brand from './Brand';
+import Image from 'next/image';
 import Link from 'next/link';
 import NativeHeroScene from '@/components/webgl/NativeHeroScene';
+import styles from './home.module.css';
 
-const MarqueeText = () => (
-  <div 
-    className="absolute top-[54.5%] left-0 w-full flex items-center pointer-events-none overflow-hidden -translate-y-1/2"
-  >
-    <style>{`
-        @keyframes marquee {
-          0% { transform: translate3d(0%, 0, 0); }
-          100% { transform: translate3d(-50%, 0, 0); }
-        }
-        .animate-marquee {
-          display: flex;
-          width: 200%;
-          animation: marquee 22.5s linear infinite;
-          will-change: transform;
-          backface-visibility: hidden;
-          perspective: 1000px;
-        }
-      `}</style>
-    <div className="animate-marquee whitespace-nowrap">
-      <h1 
-        className="text-[15.4vw] font-normal tracking-tighter text-[#25250F] opacity-100 select-none mix-blend-color-burn px-8" 
-        style={{ fontFamily: 'var(--font-outfit)' }}
-      >
-        Just NeRF It Dude !
-      </h1>
-      <h1 
-        className="text-[15.4vw] font-normal tracking-tighter text-[#25250F] opacity-100 select-none mix-blend-color-burn px-8" 
-        style={{ fontFamily: 'var(--font-outfit)' }}
-      >
-        Just NeRF It Dude !
-      </h1>
-    </div>
-  </div>
-);
+const models = [
+  ['Lego', 'Loader', '100 views', '71 s', '32.09 dB', '0.969'],
+  ['Chair', 'Chair', '100 views', '41 s', '32.92 dB', '0.978'],
+  ['Mic', 'Microphone', '100 views', '43 s', '33.28 dB', '0.982'],
+  ['Buddha', 'Buddha', '67 photos', 'Refined crop'],
+];
 
 export default function Home() {
-  return (
-    <main className="relative w-full h-screen overflow-hidden bg-[#c8c8b6] selection:bg-zinc-800 selection:text-[#c8c8b6]">
-      
-      {/* ================= LAYER 1: BASE NORMAL PAGE ================= */}
-      <div className="absolute inset-0 z-10 pointer-events-none">
-        <MarqueeText />
-      </div>
-
-      {/* ================= LAYER 3: STATUE ================= */}
-      {/* The statue is drawn ON TOP of the magnifier box so it remains unzoomed and mathematically flawless */}
-      <div className="absolute inset-0 z-30 pointer-events-none">
-        <NativeHeroScene />
-      </div>
-
-      {/* ================= FOREGROUND UI ================= */}
-      <div className="absolute inset-0 z-40 pointer-events-none">
-        <div 
-          className="absolute text-[#111111] leading-[0.835] text-[3.2vw] tracking-tight flex flex-col items-start" 
-          style={{ fontFamily: '"Overused Grotesk", sans-serif', right: '4%', top: '5%' }}
-        >
-          <span>Neo3D?</span>
-          <span className="ml-[1.5em]">Yup!</span>
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <Brand/>
+      <nav><a href="#gallery">Gallery</a>
+        <Link className={styles.studio} href="/upload">Studio &#8599;</Link>
+      </nav>
+    </header>
+    <section className={styles.hero}>
+      <div className={styles.copy}>
+        <div className={styles.kicker}><span/> 3D Gaussian splatting</div>
+        <h1>Photos <br/>into 3D<span>.</span></h1>
+        <p>Turn overlapping photos or a short video into a model you can rotate, inspect and share. Processing stays on your computer.</p>
+        <div className={styles.actions}>
+          <Link className={styles.cta} href="/upload">Start a capture <span>&rarr;</span></Link>
+          <Link href="/viewer?job=job_Lego">Open 3D viewer &#8599;</Link>
         </div>
-
-        {/* Bottom Centered Group */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-6 pointer-events-auto w-full">
-          {/* IMAGE RECONSTRUCTION */}
-          <h2 
-            className="text-[#111111] text-[3.6vw] leading-[0.812] uppercase" 
-            style={{ fontFamily: 'var(--font-bungee)' }}
-          >
-            IMAGE RECONSTRUCTION
-          </h2>
-            
-          {/* Button */}
-          <Link href="/upload" className="group">
-            <button className="px-8 py-3 rounded-full border border-[#111111] text-[#111111] text-xs font-semibold tracking-[0.2em] uppercase hover:bg-[#111111] hover:text-[#c8c8b6] transition-colors duration-500 bg-[#c8c8b6]/50 backdrop-blur-sm" style={{ fontFamily: 'var(--font-outfit)' }}>
-              Neo3D iT !
-            </button>
+      </div>
+      <figure>
+        <NativeHeroScene/>
+        <figcaption><span>01 / Loader</span><span>100 views</span></figcaption>
+      </figure>
+    </section>
+    <section className={styles.gallery} id="gallery">
+      <div className={styles.row}><h2>Object gallery</h2><span>{models.length} models</span></div>
+      <div className={styles.grid}>
+        {models.map(([id,name,views,detail,psnr,ssim]) =>
+          <Link key={id} href={'/viewer?job=job_'+id} className={styles.tile}>
+            <div><Image width={448} height={448} unoptimized src={'/'+id.toLowerCase()+'.webp'} alt={name+' reconstruction'}/></div>
+            <h3>{name}<span>&#8599;</span></h3>
+            <p>{views} &middot; {detail}</p>
+            {psnr && <small>{psnr} PSNR &middot; {ssim} SSIM</small>}
           </Link>
-        </div>
+        )}
       </div>
-
-      {/* 4. BLUE NOISE DITHER OVERLAY (z-index 50) */}
-      {/* Drastically increased opacity so the grain is highly visible */}
-      <div 
-        className="absolute inset-0 z-50 opacity-[0.65] pointer-events-none mix-blend-multiply"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='blueNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23blueNoise)'/%3E%3C/svg%3E")`,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '128px 128px'
-        }}
-      />
-    </main>
-  );
+      <div className={styles.notes}>
+        <div><h3>Capture</h3><p>In Studio, add overlapping photos or a short video. Keep the subject still and walk around it. Choose Object only to isolate it or Full scene to keep the surroundings.</p></div>
+        <div><h3>Reconstruct</h3><p>COLMAP matches features and estimates camera positions. PyTorch and CUDA optimize colored 3D Gaussians. For real objects, U2-Netp masks from multiple views help separate the foreground.</p></div>
+        <div><h3>Explore</h3><p>Drag to orbit and scroll to zoom. Open How it works to inspect points and estimated surfaces. Use Export to save the model or record a turntable.</p></div>
+      </div>
+      <details className={styles.research}>
+        <summary>Research &amp; ML evaluation</summary>
+        <div className={styles.notes}>
+          <div><h3>PSNR and dB</h3><p>Peak signal-to-noise ratio measures pixel accuracy in decibels (dB). Higher is better. At the same image range, a 3 dB gain roughly halves mean squared error.</p></div>
+          <div><h3>SSIM</h3><p>Structural similarity compares brightness, contrast and patterns. A score of 1 means a perfect match. Neither metric guarantees accurate 3D geometry.</p></div>
+          <div><h3>Test conditions</h3><p>Each <a href="https://www.matthewtancik.com/nerf">synthetic object</a> used 100 calibrated views with alpha masks and 10 unseen test views. Renders were 560 px square, or 480 for Chair. Times include training through PLY export on an RTX 3050 4 GB.</p></div>
+        </div>
+        <p>The <a href="https://doi.org/10.5281/zenodo.1203283">Buddha</a> crop was refined by hand. No held-out scores were measured for it. LPIPS measures perceptual difference using neural features. Lower is better. LPIPS was not measured for this gallery.</p>
+      </details>
+    </section>
+  </main>;
 }

@@ -1,0 +1,12 @@
+{
+  "job": "job_20261229_081919_d5f5c404",
+  "input_photos": 34,
+  "registered_photos": 34,
+  "mode": "object",
+  "elapsed_worker_seconds": 209.776524,
+  "status": "completed",
+  "web_ready": true,
+  "manual_crop": false,
+  "browser_checks": "Color, orbit, reset, geometry and PNG save passed",
+  "limitations": "Some edge floaters remain. No held-out quality metrics for this real capture."
+}

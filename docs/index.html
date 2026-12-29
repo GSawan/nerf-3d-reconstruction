@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neo3D · Interactive gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1370px;padding:0 5vw 3rem;background:#f6ecd9;color:#202e2b;font:16px/1.55 Arial,sans-serif}
+header,footer,h2{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:1.2rem 0;border-bottom:1px solid #39260826}
+strong{display:flex;gap:9px;align-items:center;font-size:28px;letter-spacing:-1.4px}
+a{color:inherit;text-decoration:none}header a{background:#202e2b;color:white;border-radius:32px;padding:10px 19px;font-weight:600;font-size:14px}
+h1{font-size:clamp(3.3rem,7.5vw,7rem);line-height:1;letter-spacing:-.075em;margin:8vh 0 16px}h1 span{color:#e98c1c}
+p{color:#584f42;max-width:670px;margin:0 0 32px}section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}
+figure{background:radial-gradient(#fff6de,#eddbb8);margin:0;border-radius:22px;overflow:hidden}img{display:block;width:100%;mix-blend-mode:multiply;transition:transform .4s}
+a:hover img,a:focus-visible img{transform:scale(1.09)}h2{margin:14px 0 0;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.04em}small{color:#584f42}
+footer{border-top:1px solid #39260826;margin-top:3rem;padding:20px 0;flex-wrap:wrap;font-size:14px}footer a{text-decoration:underline}
+@media(max-width:850px){section{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}small{font-size:12px}h2{font-size:17px}header a{font-size:12px}}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style></head>
+<body><header><strong><svg width="29" height="32" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M16 2 30 10 16 18 2 10Z" fill="currentColor"/><path d="m2 16 14 8 14-8M2 22l14 8 14-8"/></svg>Neo3D</strong><a href="https://github.com/GSawan/nerf-3d-reconstruction">View on GitHub ↗</a></header>
+<main><h1>Explore in 3D<span>.</span></h1>
+<p>Pick a reconstruction, then drag to orbit and scroll or pinch to zoom. Open <b>How it works</b> to inspect the Gaussian centres or estimate a surface.</p>
+<section aria-label="Interactive models">
+<a href="viewer/?scene=loader"><figure><img src="scenes/loader/preview.webp" alt=""></figure><h2>Loader <span>↗</span></h2><small>100 views · 49,299 splats</small></a>
+<a href="viewer/?scene=chair"><figure><img src="scenes/chair/preview.webp" alt=""></figure><h2>Chair <span>↗</span></h2><small>100 views · 34,025 splats</small></a>
+<a href="viewer/?scene=microphone"><figure><img src="scenes/microphone/preview.webp" alt=""></figure><h2>Microphone <span>↗</span></h2><small>100 views · 23,681 splats</small></a>
+<a href="viewer/?scene=buddha"><figure><img src="scenes/buddha/preview.webp" alt=""></figure><h2>Buddha <span>↗</span></h2><small>67 views · 74,657 splats</small></a>
+</section></main>
+<footer><span>Reconstructed by Gajjela Sawan with 3D Gaussian Splatting</span><a href="https://github.com/GSawan/nerf-3d-reconstruction#credits">Datasets and credits</a></footer>
+</body></html>

@@ -1,0 +1,4 @@
+*.splat binary
+*.webp binary
+*.mp4 binary
+docs/viewer/*.js linguist-vendored

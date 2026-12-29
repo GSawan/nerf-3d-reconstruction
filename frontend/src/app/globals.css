@@ -1,12 +1,9 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Overused Grotesk";
-  src: url("https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/refs/heads/main/fonts/variable/OverusedGrotesk-VF.woff2") format("woff2-variations");
-  font-weight: 300 900;
-}
-
 :root {
+  --font-geist-sans: "Segoe UI", Arial, sans-serif;
+  --font-geist-mono: Consolas, monospace;
+  --font-outfit: "Segoe UI", Arial, sans-serif;
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -20,6 +17,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+  --font-geist-sans: "Segoe UI", Arial, sans-serif;
+  --font-geist-mono: Consolas, monospace;
+  --font-outfit: "Segoe UI", Arial, sans-serif;
     --background: #0a0a0a;
     --foreground: #ededed;
   }
@@ -31,18 +31,29 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Custom terminal scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes marquee {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
-::-webkit-scrollbar-track {
-  background: #080808;
+
+.animate-marquee {
+  display: flex;
+  width: 200%;
+  animation: marquee 22.5s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  perspective: 1000px;
 }
-::-webkit-scrollbar-thumb {
-  background: #222;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #444;
-}
+
+:root{--sand:#f6ecd9;--ink:#202e2b;--pine:#155647;--warm:#fff9ee;--rule:#32260d24}
+.brand{flex:none;display:inline-flex;align-items:center;gap:9px;color:var(--ink);font:750 29px/1 Arial,sans-serif;letter-spacing:-1.6px;text-decoration:none!important}
+.brand svg{width:30px;height:32px;overflow:visible}
+.brand path:first-child{transition:transform .32s cubic-bezier(.19,1,.22,1)}
+.brand:hover path:first-child{transform:translateY(-3px)}
+:focus-visible{outline:3px solid #b96012;outline-offset:4px}
+.studio-header{height:76px;padding:0 max(5vw,calc(50vw - 670px));display:flex;align-items:center;gap:26px;border-bottom:1px solid var(--rule);background:var(--sand);color:var(--ink);font-size:14px;font-weight:600;flex-shrink:0}
+.studio-header .brand{margin-right:auto}
+.studio-header a:not(.brand):hover{text-decoration:underline;text-underline-offset:4px}
+.studio-header .primary{background:var(--ink);color:white;padding:11px 19px;border-radius:30px}
+@media(max-width:650px){.brand{font-size:23px;gap:5px}.brand svg{width:23px}.studio-header{height:64px;gap:13px;font-size:12px;padding:0 4vw}.studio-header .primary{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
