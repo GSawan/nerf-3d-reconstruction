@@ -30,6 +30,10 @@ Open [the gallery on localhost](http://127.0.0.1:8080/). Pick a model, drag to o
 
 The images above are screenshots. The links beneath them point to the binary models. The [rendered turntable](frontend/public/lego.mp4) shows the Loader in motion.
 
+## Native GPU website preview
+
+On a configured Windows host, `StartNeo3D.cmd` opens the personal studio. Use `StartNeo3D.cmd --preview` for the visitor workflow with separate session histories. Both run the original Gaussian pipeline. See [host setup and limitations](docs/setup.md#visitor-preview-on-a-gpu-host).
+
 ## Inside the studio
 
 ![Studio with photo and video input, reconstruction modes and quality settings](docs/screenshots/studio.webp)

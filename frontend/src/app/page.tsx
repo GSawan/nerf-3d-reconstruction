@@ -23,10 +23,10 @@ export default function Home() {
       <div className={styles.copy}>
         <div className={styles.kicker}><span/> 3D Gaussian splatting</div>
         <h1>Photos <br/>into 3D<span>.</span></h1>
-        <p>Turn overlapping photos or a short video into a model you can rotate, inspect and share. Processing stays on your computer.</p>
+        <p>Turn overlapping photos or a short video into a model you can rotate, inspect and share.</p>
         <div className={styles.actions}>
-          <Link className={styles.cta} href="/upload">Start a capture <span>&rarr;</span></Link>
-          <Link href="/viewer?job=job_Lego">Open 3D viewer &#8599;</Link>
+          <Link className={styles.cta} href="/upload">Build with your own photos <span>&rarr;</span></Link>
+          <a href="#gallery">Open gallery &darr;</a>
         </div>
       </div>
       <figure>

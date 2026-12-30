@@ -24,7 +24,7 @@ const QUALITY_PRESETS: readonly QualityPreset[] = [
   {
     key: 'standard',
     label: 'Balanced',
-    description: '4,000 steps. Adaptive resolution for a 4 GB GPU.',
+    description: '4,000 steps. Adaptive resolution.',
     iterations: 4000,
     resolution: 4,
     sh_degree: 3,
@@ -130,7 +130,7 @@ async function sendBatch(url: string, init: RequestInit) {
     try {
       response = await fetch(url, {...init, signal: AbortSignal.timeout(120000)});
     } catch {
-      if (i===2) throw new Error('Studio connection interrupted. Check the local server and retry.');
+      if (i===2) throw new Error('Studio connection interrupted. Check the studio connection and retry.');
       await new Promise(resolve => setTimeout(resolve, 1000 * (i+1)));
       continue;
     }
@@ -220,6 +220,14 @@ function Evaluation({job}:{job:JobStatus}){
 export default function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [gpu,setGpu]=useState<{ready:boolean|null,name?:string,memoryMiB?:number,cuda?:string,error?:string}>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch(API_BASE+'/api/device',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])})
+      .then(response=>{if(!response.ok) throw Error(); return response.json()})
+      .then(setGpu).catch(()=>{if(!controller.signal.aborted) setGpu({ready:null})});
+    return ()=>controller.abort();
+  },[]);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [fileWarning, setFileWarning] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -261,6 +269,7 @@ export default function UploadPage() {
   const activeJobStatus = activeJob?.status ?? null;
 
   useEffect(() => {
+    if (!gpu) return;
     let cancelled = false;
     fetch(`${API_BASE}/api/jobs`, { cache: 'no-store' })
       .then(async (response) => {
@@ -284,7 +293,7 @@ export default function UploadPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeJobStatus]);
+  }, [activeJobStatus,gpu]);
 
   useEffect(() => {
     if (!activeJobId) return;
@@ -419,7 +428,7 @@ export default function UploadPage() {
   const selectionIssue = selectedFiles.length>300 ? 'Select up to 300 photos per job.'
     : selectedFiles.some(f=>f.size>128*1024**2) ? 'Remove files larger than 128 MiB before uploading.' : '';
   const busy = activeJobStatus === 'queued' || activeJobStatus === 'running';
-  const canSubmit = !selectionIssue && !sampling && selectedFiles.length >= MIN_IMAGES && !isSubmitting && !busy;
+  const canSubmit = (API_BASE === '' ? gpu?.ready === true : !!gpu && gpu.ready !== false) && !selectionIssue && !sampling && selectedFiles.length >= MIN_IMAGES && !isSubmitting && !busy;
 
   return (
     <div className="studio min-h-screen">
@@ -430,7 +439,14 @@ export default function UploadPage() {
       </header>
       <div className="studio-intro">
         <h1>Reconstruction studio<span>.</span></h1>
-        <p>Photos and videos stay on this computer.</p>
+        <p>{API_BASE === '' ? 'Photos are sent to the studio GPU for processing. Keep this browser session to access your results.' : 'Photos and videos stay on this computer.'}</p>
+        <div role="status" className="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-700">
+          {gpu?.ready ? <>
+            <strong className="rounded-full bg-teal-900 px-3 py-1 text-xs text-white">{API_BASE === '' ? 'Studio GPU · ' : ''}CUDA {gpu.cuda}</strong>
+            <span>{gpu.name} · {((gpu.memoryMiB??0)/1024).toFixed(1)} GB</span>
+            <span className="text-stone-600"> · COLMAP + 3D Gaussian Splatting</span>
+          </> : !gpu ? 'Checking the local GPU…' : API_BASE === '' ? 'Studio GPU unavailable. Try again later.' : gpu.error || 'GPU status unavailable. Run StartNeo3D.cmd for the CUDA check.'}
+        </div>
       </div>
       <main className="mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 columns: Upload + Preset + Live Tracker */}
@@ -651,7 +667,7 @@ export default function UploadPage() {
               </div>
 
               {syncError && busy && (
-                <p role="alert" className="mt-3 text-xs text-teal-900">Waiting for the local server. Retrying automatically...</p>
+                <p role="alert" className="mt-3 text-xs text-teal-900">Waiting for the studio. Retrying automatically...</p>
               )}
               <Settings job={activeJob}/>
               {activeJob.eta_seconds!=null && <p className="text-xs text-stone-600">About {activeJob.eta_seconds} seconds left in this stage</p>}

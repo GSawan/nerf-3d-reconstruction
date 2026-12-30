@@ -36,6 +36,14 @@ For automatic foreground extraction place [U²-Netp ONNX weights](https://huggin
 
 Keep the console open. Use [Studio](http://127.0.0.1:3010/upload) or the [homepage](http://127.0.0.1:3010/). The API binds to 127.0.0.1 on port 8010. The queue processes one GPU job at a time. Leave room on disk for intermediates and retries. A browser reload can restore active job tracking but cannot restore partially submitted file selections.
 
+## Visitor preview on a GPU host
+
+Run `StartNeo3D.cmd --preview` on the configured GPU machine. This opens [the original homepage](http://127.0.0.1:3020/) and routes API and gallery requests through the same origin. The frontend sends images to that machine. The visitor only interacts with the website. The training worker remains Python, native COLMAP, PyTorch and CUDA 3D Gaussian Splatting. The GPU badge identifies the **worker**. A visitor's GPU renders the interactive result.
+
+Use **Open gallery** to explore saved captures or **Build with your own photos** to submit a job. A session cookie scopes history, input batches and generated assets. Clearing it loses access. The worker still retains files on disk. The personal launcher uses port 3010 and separate storage. Run only one reconstruction at a time across both studios on a low-memory GPU.
+
+This preview binds to loopback. It is not a public deployment. Keep the API private. Before inviting external visitors, configure a trusted HTTPS origin, verify host and proxy settings, enforce rate, upload, queue and storage quotas, remove expired jobs, isolate native processing, review third-party deployment rights and test access controls under concurrency. Use a dedicated server environment instead of forwarding the personal studio.
+
 ## Tests
 
 ```powershell

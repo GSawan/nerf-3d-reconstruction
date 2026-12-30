@@ -29,6 +29,7 @@ DEFAULT_JOBS_DIR = REPO_ROOT / "scratch" / "jobs"
 PIPELINE_SCRIPT = REPO_ROOT / "worker" / "pipeline.py"
 
 sys.path.insert(0, str(REPO_ROOT))
+from backend import visitors
 from worker.queue_lock import exclusive_jobs_directory
 from worker.pipeline import complete_gaussian_ply
 
@@ -94,7 +95,7 @@ def job_folder(job_id: str) -> Path:
 
 
 def validate_job_id(job_id: str) -> Path:
-    if not JOB_ID_PATTERN.match(job_id):
+    if not JOB_ID_PATTERN.fullmatch(job_id) or (job_id not in GALLERY_IDS and not visitors.owns(job_id)):
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
     job_dir = job_folder(job_id)
     if not job_dir.is_dir():
@@ -320,6 +321,28 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def local_studio(request, call_next):
+    if origin := os.getenv("NEO3D_VISITOR_ORIGIN"):
+        return await visitors.visitor(request, call_next, origin)
+    if "NEO3D_NATIVE_GPU" in os.environ:
+        port = int(os.getenv("NEO3D_PORT", "3010"))
+        hosts = ("127.0.0.1", "localhost")
+        if request.headers.get("host") not in {f"{host}:{port+5000}" for host in hosts}:
+            return JSONResponse({"detail": "Local studio only"}, status_code=403)
+        origin = request.headers.get("origin")
+        if origin and origin not in {f"http://{host}:{p}" for host in hosts for p in (port, port+5000)}:
+            return JSONResponse({"detail": "Open the local studio first"}, status_code=403)
+    return await call_next(request)
+
+
+@app.get("/api/device")
+def device():
+    raw = os.getenv("NEO3D_NATIVE_GPU")
+    return JSONResponse(json.loads(raw) if raw else {"ready": None},
+                        headers={"Cache-Control": "no-store"})
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -416,6 +439,8 @@ def list_jobs() -> dict[str, list[dict[str, Any]]]:
 
     demos = [GALLERY / k for k in GALLERY_IDS if k != "job_Truck" and (GALLERY / k / "status.json").is_file()]
     for entry in [*jobs_dir.iterdir(), *demos]:
+        if entry not in demos and not visitors.owns(entry.name):
+            continue
         if entry.name == "job_20261228_191059_27b66ad4" or entry != job_folder(entry.name):
             continue
         if not entry.is_dir() or not entry.name.startswith("job_"):
@@ -521,6 +546,7 @@ def upload_paths(token):
     if not re.fullmatch("[0-9a-f]{32}", token):
         raise HTTPException(400, "Invalid upload ID.")
     root = get_jobs_dir()
+    token = visitors.scoped(token)
     return root / (".upload_" + token), root / ("job_" + token)
 
 

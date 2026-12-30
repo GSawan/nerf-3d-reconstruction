@@ -35,7 +35,9 @@
     "src/**/*.mts",
     "next.config.ts",
     "build-studio/types/**/*.ts",
-    "build-studio/dev/types/**/*.ts"
+    "build-studio/dev/types/**/*.ts",
+    "build-studio-preview-3020/types/**/*.ts",
+    "build-studio-preview-3020/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
