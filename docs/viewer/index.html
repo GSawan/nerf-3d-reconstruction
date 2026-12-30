@@ -78,8 +78,12 @@ const clamp=T.MathUtils.clamp,pi=Math.PI;
 const slug=new URLSearchParams(location.search).get('scene');
 const base='../scenes/'+(["loader", "chair", "microphone", "buddha"].includes(slug)?slug:'loader')+'/';
 async function load(){
+ const local=slug==='browser' && window.parent!==window ? window.parent.neo3dResult : null;
+ if(slug==='browser' && !local)throw Error('Open your reconstruction from Browser lab.');
+ const infoURL=local?.infoURL ?? base+'view.json';
+ const modelURL=local?.modelURL ?? base+'scene.splat';
  document.body.classList.toggle('portable',window.self===window.top);
- const res=await fetch(base+'view.json');
+ const res=await fetch(infoURL);
  if(!res.ok)throw Error('Camera data unavailable. Reopen the model from Studio.');
  const info=await res.json();
  const scene=!info.object;
@@ -161,12 +165,12 @@ async function load(){
  }else place();
  const viewer=new G.Viewer({rootElement:el,renderer,camera:cam,useBuiltInControls:false,
    selfDrivenMode:false,sharedMemoryForWorkers:false,gpuAcceleratedSort:false,sceneRevealMode:G.SceneRevealMode.Instant,logLevel:G.LogLevel.None});
- await viewer.addSplatScene(base+'scene.splat',{format:G.SceneFormat.Splat,showLoadingUI:false,splatAlphaRemovalThreshold:1,
+ await viewer.addSplatScene(modelURL,{format:G.SceneFormat.Splat,showLoadingUI:false,splatAlphaRemovalThreshold:1,
  onProgress:p=>{if(Number.isFinite(p))$('status').textContent='Loading object  '+Math.round(p)+'%'}});
  place();
  $('status').hidden=true;
  const stage=new T.Scene();let surface,cloud,raw,recording=false;
- const getRaw=()=>raw??=fetch(base+'scene.splat').then(async r=>{
+ const getRaw=()=>raw??=fetch(modelURL).then(async r=>{
    if(!r.ok)throw Error('Could not load model data.');
    const bytes=await r.arrayBuffer();
    if(bytes.byteLength!==info.count*32)throw Error('Incomplete model data. Try downloading the model again.');

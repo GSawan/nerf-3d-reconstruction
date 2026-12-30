@@ -47,6 +47,7 @@
 .research a{text-decoration:underline}
 
 .hero figure{border:1px solid #59400312;box-shadow:inset 0 1px 0 #fff8}
+@media(max-width:480px){.header nav{gap:10px;font-size:12px}.header nav a:first-child{display:none}.studio{padding:9px 11px}}
 .hero video{cursor:ew-resize;touch-action:pan-y;user-select:none;display:block}
 .hero figcaption{color:#533f22}
 .cta span,.tile h3 span{transition:transform .25s ease}

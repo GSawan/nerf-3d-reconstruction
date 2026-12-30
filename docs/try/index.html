@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Browser lab · Neo3D</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.mjs"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg width="30" height="33" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M16 2 30 10 16 18 2 10Z" fill="currentColor"/><path d="m2 16 14 8 14-8M2 22l14 8 14-8"/></svg>Neo3D</a>
+  <nav><a href="../">Gallery</a><a id="studio" hidden>Studio</a><span>Browser lab</span></nav>
+</header>
+<main>
+  <section id="setup">
+    <div class="intro">
+      <div class="eyebrow"><i></i> Experimental · Object mode</div>
+      <h1>Build in your <br>browser<span>.</span></h1>
+      <p>Choose 2–4 angles of one object. Your photos stay on this device. Your GPU builds a 3D preview you can rotate and save.</p>
+      <div class="device" id="device" role="status">Checking WebGPU…</div>
+      <p class="advice" id="advice" hidden></p>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Object views</h2><button id="sample" type="button">Try the loader ↗</button></div>
+      <label id="drop" for="photos">
+        <input type="file" id="photos" accept="image/jpeg,image/png,image/webp" multiple>
+        <span id="thumbnails"></span>
+        <strong id="caption">Drop photos or browse</strong>
+        <small id="files">JPG, PNG or WebP</small>
+      </label>
+      <p class="tip">Keep the whole object in frame on white or transparent backgrounds. Use the same zoom and a different angle for each photo. The first view sets the front.</p>
+      <div id="status" role="status" aria-live="polite"></div>
+      <progress id="progress" max="26" value="0" hidden></progress>
+      <button class="cta" id="run" disabled>Reconstruct in browser <b>→</b></button>
+      <button id="cancel" hidden>Cancel reconstruction</button>
+      <small id="storage">FreeSplatter-O · 625 MB model download on first use. Cache available when storage permits.</small>
+    </div>
+  </section>
+  <section id="result" hidden>
+    <div class="row"><button id="again">← New object</button><span id="metrics"></span><a id="save" class="save" download="Neo3D.splat">Download SPLAT ↓</a></div>
+    <div id="viewport"></div>
+  </section>
+  <details>
+    <summary>How this experiment works</summary>
+    <p>FreeSplatter-O predicts Gaussians directly from a few photos. A WebGPU program runs all 24 transformer layers using the FP16 object weights. The viewer shows the compact model with fixed colours. It can miss thin parts and hidden surfaces. There is no automatic background removal or refinement here yet.</p>
+    <p>For longer captures and higher detail, use the original COLMAP and CUDA pipeline in Studio. No photo is sent to that pipeline from this page.</p>
+    <p>The loader example uses three new views rendered by Neo3D from its existing NeRF Synthetic reconstruction. The model download comes from <a href="https://huggingface.co/LocalAI-io/free-splatter.cpp" target="_blank" rel="noopener">LocalAI</a> when no local copy is available. See <a href="https://github.com/TencentARC/FreeSplatter/blob/main/LICENSE.txt" target="_blank" rel="noopener">Tencent's model terms</a> before use. The upstream model is not intended for use in the EU.</p>
+  </details>
+</main>
+</body></html>

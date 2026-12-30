@@ -16,6 +16,7 @@ export default function Home() {
     <header className={styles.header}>
       <Brand/>
       <nav><a href="#gallery">Gallery</a>
+        <a href={(process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:8000')+'/gallery/try/index.html'}>Browser lab</a>
         <Link className={styles.studio} href="/upload">Studio &#8599;</Link>
       </nav>
     </header>

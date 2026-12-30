@@ -79,6 +79,8 @@ def main():
         else:
             raise RuntimeError("Studio did not answer on localhost.")
         entry = f"http://127.0.0.1:{PORT}/"
+        lab = (entry if PREVIEW else API + "/") + "gallery/try/index.html"
+        print(f"Browser lab - {lab}", flush=True)
         print(f"Neo3D is ready at {entry}", flush=True)
         if "--no-browser" not in sys.argv:
             webbrowser.open(entry)

@@ -434,7 +434,8 @@ export default function UploadPage() {
     <div className="studio min-h-screen">
       <header className="studio-header">
         <Brand/>
-        <Link href="/#gallery">Gallery</Link>
+        <Link href="/#gallery" className="hidden sm:inline">Gallery</Link>
+        <a href={API_BASE+'/gallery/try/index.html'}>Browser lab</a>
         <span aria-current="page" className="primary">Studio</span>
       </header>
       <div className="studio-intro">

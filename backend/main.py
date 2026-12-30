@@ -308,6 +308,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Only a local launch can read the fixed, optional, ignored browser checkpoint.
+# Never serve arbitrary scratch files or expose the model via the visitor proxy.
+@app.api_route("/gallery/try/object.gguf", methods=["GET", "HEAD"], include_in_schema=False)
+def browser_model():
+    model = REPO_ROOT / "scratch/browser-ml/object.gguf"
+    if (os.getenv("NEO3D_VISITOR_ORIGIN") or not os.getenv("NEO3D_NATIVE_GPU")
+            or not model.is_file() or model.is_symlink() or model.stat().st_size != 624785280):
+        raise HTTPException(status_code=404)
+    return FileResponse(model, media_type="application/octet-stream",
+                        headers={"Cache-Control": "no-store"})
+
+
 # A fresh clone includes compact viewer assets without training checkpoints.
 if (REPO_ROOT/"docs/viewer/index.html").is_file():
     app.mount("/gallery", StaticFiles(directory=REPO_ROOT/"docs", html=True), name="gallery")

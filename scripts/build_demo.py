@@ -36,8 +36,13 @@ def build():
         "const slug=new URLSearchParams(location.search).get('scene');\n"
         f"const base='../scenes/'+({json.dumps(list(MODELS))}.includes(slug)?slug:'loader')+'/';\n"
         "async function load(){")
-    for name in ("view.json","scene.splat"):
-        html = html.replace("'./"+name+"'", "base+'"+name+"'")
+    # Browser results are in-memory URLs owned by the same-origin lab page.
+    bridge = """const local=slug==='browser' && window.parent!==window ? window.parent.neo3dResult : null;
+ if(slug==='browser' && !local)throw Error('Open your reconstruction from Browser lab.');
+ const infoURL=local?.infoURL ?? base+'view.json';
+ const modelURL=local?.modelURL ?? base+'scene.splat';"""
+    html = html.replace("async function load(){", "async function load(){\n "+bridge)
+    html = html.replace("'./view.json'", "infoURL").replace("'./scene.splat'", "modelURL")
     (ASSETS/"index.html").write_text(html,encoding="utf-8")
 
 

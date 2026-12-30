@@ -8,6 +8,14 @@
 
 Neo3D evolved from the NeRF project in this repository. The current renderer uses **3D Gaussian Splatting**. COLMAP estimates camera poses for ordinary photographs. A PyTorch and CUDA training pipeline fits colored 3D Gaussians. The browser projects these Gaussians into the current camera view as you orbit the result.
 
+## Browser reconstruction experiment
+
+Run `StartNeo3D.cmd --browser` to try **Browser lab** using only the local static server. The original Studio is available from `StartNeo3D.cmd`. The new page uses WebGPU to reconstruct a single object from 2–4 isolated views and opens the result in Neo3D's existing viewer. Choose **Try the loader** for a reproducible example.
+
+The first use needs a 625 MB FreeSplatter-O checkpoint. See [setup, model terms, measurements and remaining issues](docs/browser-lab.md) before running the experiment. Larger captures and full scenes still use native Studio.
+
+![Three-view browser reconstruction of the loader](docs/screenshots/browser-loader.png)
+
 ## Run the interactive gallery
 
 The repository includes four compact 3D reconstructions and their viewer. To try them, use Python 3 and a WebGL 2 browser. No model training, account, npm install, or CUDA toolkit is required for this demo.
