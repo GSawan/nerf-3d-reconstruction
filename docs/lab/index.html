@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f3e8">
+<title>Neo3D · Browser studio</title>
+<link rel="stylesheet" href="./lab.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <a href="../" class="brand"><svg width="29" height="32" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M16 2 30 10 16 18 2 10Z" fill="currentColor"/><path d="m2 16 14 8 14-8M2 22l14 8 14-8"/></svg>Neo3D</a>
+  <nav><a href="../">Gallery</a><button id="guideOpen">Capture guide <span aria-hidden="true">↗</span></button></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Build in 3D<span>.</span></h1>
+    <p>Turn a circle of photos into a colored mesh. Your images stay on this device.</p>
+  </section>
+  <div class="studio">
+    <section class="scene" aria-label="Object preview">
+      <div class="top"><div><div id="stageLabel" class="eyebrow">Sample input</div><h2 id="stageName">Pocket radio</h2></div><button id="fullscreen" hidden aria-label="Toggle full screen">⛶</button></div>
+      <div id="display"><img alt="Orange pocket radio with a black handle" id="photo" src="radio/view-02.webp"></div>
+      <div id="angles" class="rail" aria-label="Preview individual photos"></div>
+      <div id="actions" hidden>
+        <button id="spin" aria-pressed="false">Rotate</button><button id="style" aria-pressed="false">Clay</button><button id="reset">Reset</button>
+      </div>
+      <div id="loading" hidden><span id="operation"></span><progress max="100" value="0" aria-label="Reconstruction progress"></progress></div>
+    </section>
+    <section class="panel" aria-label="Reconstruction settings">
+      <div class="switch"><button id="demo" aria-pressed="true">Try sample</button><button id="own" aria-pressed="false">Your photos</button></div>
+      <div id="settings">
+        <div id="sampleText">
+          <h2>36 calibrated views</h2>
+          <p>Rebuild the radio from two rings of synthetic photos. Select a thumbnail to inspect an angle.</p>
+        </div>
+        <div id="upload" hidden>
+          <button type="button" id="pick">Choose or drop photos</button>
+          <input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,.json" hidden>
+          <p id="selection">8–160 JPG, PNG or WebP images. Include a transforms JSON if available.</p>
+          <details id="turntable">
+            <summary>Turntable settings</summary>
+            <p>Use one evenly spaced circle, in filename order. Keep the subject centered on a plain background.</p>
+            <label>Camera elevation <select id="elevation"><option value="0">Level</option><option value="10" selected>10° above</option><option value="20">20° above</option><option value="30">30° above</option></select></label>
+            <label>Horizontal field of view <select id="fov"><option value="0" selected>Automatic</option><option value="30">30°</option><option value="42">42°</option><option value="55">55°</option><option value="70">70°</option></select></label>
+            <label><input type="checkbox" id="reverse"> Reverse camera direction</label>
+          </details>
+        </div>
+        <label class="quality">Mesh detail <select id="quality"><option value="standard">Standard · 128³</option><option value="fine">Fine · 176³</option></select></label>
+        <p id="capability">Checking graphics support…</p>
+        <button id="build" class="primary">Reconstruct <span>→</span></button>
+        <button id="cancel" class="primary" hidden>Cancel reconstruction</button>
+      </div>
+      <div id="results" hidden>
+        <h2>Mesh ready</h2>
+        <p id="resultInfo"></p>
+        <p id="qualityNote"></p>
+        <button id="save" class="primary">Download PLY <span>↓</span></button>
+        <button id="again">Back to photos</button>
+        <details><summary>Reconstruction report</summary><dl id="metrics"></dl><p>Outline overlap measures how closely the mesh silhouette matches the input masks. It cannot verify hidden surfaces.</p><button id="report">Save report</button></details>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div id="status" role="status" class="sr"></div>
+    </section>
+  </div>
+  <footer><strong>Experimental · Visual hull</strong><span>Best for solid objects with clear outlines. Fine wires, recesses and reflective surfaces can lose detail.</span></footer>
+</main>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="Close guide">×</button></form>
+  <h2>Photograph one object</h2>
+  <ol>
+    <li>Frame the entire object against a contrasting plain background. Transparent PNGs give the clearest outline.</li>
+    <li>Take 24–48 photos at the same height and distance around a full circle. Hold the zoom steady and keep the object centered.</li>
+    <li>Number photos in order. Leave out the repeated last frame. Choose the camera height under Turntable settings.</li>
+  </ol>
+  <p>For multiple heights or irregular angles, include the matching NeRF Synthetic transforms JSON. The studio expects centered, undistorted cameras and a horizontal field of view in radians.</p>
+  <p>Each silhouette defines a volume. Neo3D intersects these volumes and samples visible colors to build the mesh. An inward curve that never changes the outline may appear filled.</p>
+</dialog>
+</body></html>
