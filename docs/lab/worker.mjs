@@ -2,7 +2,7 @@ import {photograph,matchFrames} from './photos.mjs'
 import {reconstruct} from './reconstruct.mjs'
 
 const report=(percent,label)=>self.postMessage({percent,label})
-async function readPhoto(file){
+async function readPhoto(file,calibrated){
   const image=await createImageBitmap(file,{imageOrientation:'from-image'})
   try{
     const s=320,scale=s/Math.max(image.width,image.height)
@@ -11,7 +11,7 @@ async function readPhoto(file){
     const ctx=new OffscreenCanvas(s,s).getContext('2d',{willReadFrequently:true})
     ctx.imageSmoothingQuality='high'
     ctx.drawImage(image,(s-w)>>1,(s-h)>>1,w,h)
-    return photograph(ctx.getImageData(0,0,s,s).data,s,file.name,w,h)
+    return photograph(ctx.getImageData(0,0,s,s).data,s,file.name,w,h,0,calibrated)
   }finally{image.close()}
 }
 self.onmessage=async({data})=>{
@@ -32,9 +32,9 @@ self.onmessage=async({data})=>{
       if(sample){
         const res=await fetch('./radio/'+file.name)
         if(!res.ok)throw Error('The radio sample is missing a view.')
-        source=new File([await res.blob()],file.name)
+        source=new File([await res.blob()],file.name,{type:'image/webp'})
       }
-      try{photos.push(await readPhoto(source))}
+      try{photos.push(await readPhoto(source,!!manifest))}
       catch(e){throw Error('Check '+file.name+'. '+e.message)}
     }
     const {mesh,metrics}=await reconstruct(photos,frames,manifest,options,navigator.gpu,report)

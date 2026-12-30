@@ -91,8 +91,11 @@ export function paint(mesh,photos,grid,progress=()=>{}){
   for(const [view,p] of photos.entries()){
     const {depth,screen}=render(mesh,p)
     const {camera:m,size:s,rgba,mask}=p
+    const left=(s-p.width)>>1,top=(s-p.height)>>1
     let intersection=0,union=p.count
     for(let j=0;j<depth.length;j++)if(depth[j]<Infinity){
+      // Letterbox pixels carry no ground truth.
+      if(j%s<left||j%s>=left+p.width||j<top*s||j>=(top+p.height)*s)continue
       if(mask[j])intersection++;else union++
     }
     fit+=intersection/union

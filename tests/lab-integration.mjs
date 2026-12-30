@@ -110,5 +110,23 @@ assert.equal(results.engine,'CPU')
 assert.equal(results.grid,96)
 assert.equal(requests,37)
 console.log('Passed sample, cancellation, photo order, validation, export, orbit, calibration and CPU fallback')
+// A close-up cut off by the original sensor boundary must not remove the
+// mesh outside that view. Compare both implementations on cropped masks.
+const {photograph}=await import('../docs/lab/photos.mjs')
+const {carveCPU,carveGPU}=await import('../docs/lab/field.mjs')
+const cropped=[]
+for(const item of photos){
+  const image=await sharp(Buffer.from(await item.arrayBuffer())).resize(128).ensureAlpha().raw().toBuffer()
+  for(let y=0;y<128;y++)if(y<24||y>=104)for(let x=0;x<128;x++)image[4*(y*128+x)+3]=0
+  cropped.push(photograph(image,128,item.name,128,80,0,true))
+}
+assert.ok(cropped.some(p=>p.extend))
+calibrate(cropped,files.frames.slice(0,24).map(frame=>({frame})),files)
+const cpu=carveCPU(cropped,40,1)
+const hw=await carveGPU(adapter,cropped,40,1)
+assert.ok(hw.field.some(f=>f>0))
+const differences=cpu.field.reduce((n,f,i)=>n+Number((f>0)!==(hw.field[i]>0)),0)
+assert.ok(differences<10)
+console.log('Cropped-view CPU/GPU sign disagreements',differences,'of',cpu.field.length)
 window.close()
 process.exit(0)

@@ -80,6 +80,7 @@ async function select(list){
     if(images.length<8||images.length>160)throw Error('Choose 8–160 images in one selection.')
     if(json.length>1||json[0]?.size>5*1024*1024)throw Error('Include one transforms JSON under 5 MB.')
     const config=json.length?JSON.parse(await json[0].text()):null
+    if(json.length&&(!config||!Array.isArray(config.frames)))throw Error('Use a calibration file containing a frames array.')
     if(id!==selectionId)return
     files=matchFrames(images,config).map(entry=>entry.file)
     manifest=config
@@ -108,7 +109,7 @@ function result(mesh,m){
   const percent=x=>(100*x).toFixed(1)+'%'
   const seconds=x=>(x/1000).toFixed(2)+' s'
   $('resultInfo').textContent=(mesh.indices.length/3).toLocaleString()+' triangles · '+seconds(m.totalMs)+' · '+m.engine
-  $('qualityNote').textContent=[m.warning?'WebGPU could not finish. Showing a CPU preview.':'',
+  $('qualityNote').textContent=[m.isFallbackAdapter?'The browser provided a software GPU adapter.':'',m.warning?'WebGPU could not finish. Showing a CPU preview.':'',
     m.fit<.80?'Weak outline match. Inspect for missing parts.':'',
     m.coverage<.65?'Some surfaces have little color coverage.':''].filter(Boolean).join(' ')
   const items={'Input views':m.count,'Camera source':m.calibrated?'Calibration file':'Estimated orbit',

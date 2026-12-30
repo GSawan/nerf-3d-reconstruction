@@ -26,7 +26,7 @@ export function matchFrames(files, manifest) {
 
 // Use supplied alpha when present. Otherwise estimate the plain background from
 // the border, preserving enclosed gaps such as a handle or chair back.
-export function photograph(rgba, size, name, width=size, height=size, threshold=0) {
+export function photograph(rgba, size, name, width=size, height=size, threshold=0, calibrated=false) {
   const n=size*size, mask=new Uint8Array(n)
   const l=(size-width)>>1, t=(size-height)>>1
   const channels=[[],[],[]]
@@ -49,9 +49,9 @@ export function photograph(rgba, size, name, width=size, height=size, threshold=
     if(x===l||y===t||x===l+width-1||y===t+height-1) edge++
     x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y)
   }
-  if(count<.004*width*height||count>.91*width*height||edge>.18*border.length)
+  if(count<.004*width*height||count>(alpha&&calibrated ? .99 : .91)*width*height||(!(alpha&&calibrated)&&edge>.18*border.length))
     fail(name+' has no reliable outline. Use an isolated subject on a plain, contrasting background or a transparent PNG.')
-  return {rgba,size,name,width,height,mask,alpha,count,x0,y0,x1,y1}
+  return {rgba,size,name,width,height,mask,alpha,count,x0,y0,x1,y1,extend:alpha&&calibrated&&edge>0}
 }
 
 // NeRF synthetic camera-to-world poses, OpenGL coordinates, square pixels.

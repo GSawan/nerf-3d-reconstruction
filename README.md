@@ -1,5 +1,7 @@
 # Neo3D
 
+> **V2 experiment** · [Browser studio and benchmark notes](docs/lab/README.md). Run `node scripts/lab-serve.mjs` and open [the local studio](http://127.0.0.1:4177/lab/). Reconstruct the sample radio, an ordered turntable or calibrated images as a colored mesh. The V1 CUDA studio remains available below.
+
 **Reconstruct a 3D object or scene from overlapping photos or a short video.** Explore the result in a browser, inspect individual Gaussians, or export a self-contained viewer.
 
 [Try the gallery](#run-the-interactive-gallery) · [Screenshots](#inside-the-studio) · [Benchmarks](#measured-results) · [Run reconstruction](docs/setup.md) · [Limitations](#where-it-can-fail)

@@ -19,7 +19,7 @@ export async function reconstruct(photos,frames,manifest,options,gpu,progress=()
   if(manifest)calibrate(photos,frames,manifest)
   else poses=estimateOrbit(photos,options,t=>progress(15+10*t,'Fitting camera angles'))
   const aligned=performance.now()
-  const skip=!manifest&&photos.length>=16?1:0
+  const skip=(!manifest||photos.some(p=>p.extend))&&photos.length>=16?1:0
   const report=t=>progress(26+35*t,'Reconstructing shape')
   let volume,warning
   try{
